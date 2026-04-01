@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ウェブサイト制作 ヒアリングシート</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@400;600&family=M+PLUS+Rounded+1c:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f5; --surface: #ffffff; --border: #e8e2d9;
+    --accent: #2d5a3d; --accent-light: #eef4f0;
+    --text: #1a1a1a; --text-sub: #6b6b6b; --text-light: #9a9a9a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 40px 20px 80px; }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 40px; }
+  .header-label { font-size: 11px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; font-weight: 500; }
+  h1 { font-family: 'Shippori Mincho', serif; font-size: clamp(24px, 4vw, 36px); font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .header-desc { font-size: 14px; color: var(--text-sub); line-height: 1.8; }
+
+  /* ステップナビ */
+  .step-nav { display: flex; align-items: center; margin-bottom: 48px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; overflow-x: auto; }
+  .step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; min-width: 60px; cursor: pointer; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: #d4cec6; color: white; transition: all 0.3s; }
+  .step-item.active .step-dot { background: var(--accent); }
+  .step-item.done .step-dot { background: var(--accent); opacity: 0.5; }
+  .step-label { font-size: 10px; color: var(--text-light); text-align: center; white-space: nowrap; }
+  .step-item.active .step-label { color: var(--accent); font-weight: 500; }
+  .step-line { flex: 0 0 20px; height: 2px; background: var(--border); margin-bottom: 22px; }
+
+  /* セクション */
+  .step-section { display: none; }
+  .step-section.active { display: block; }
+  .section-header { margin-bottom: 32px; }
+  .section-tag { display: inline-block; background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+  .section-title { font-family: 'Shippori Mincho', serif; font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .section-desc { font-size: 13px; color: var(--text-sub); line-height: 1.8; }
+
+  /* フィールド */
+  .field { margin-bottom: 28px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .required { color: #c0392b; margin-left: 4px; }
+  .hint { font-size: 12px; color: var(--text-light); font-weight: 300; margin-left: 8px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea, select {
+    width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+    font-family: 'Noto Sans JP', sans-serif; font-size: 14px; color: var(--text);
+    background: var(--surface); transition: border-color 0.2s, box-shadow 0.2s; outline: none; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,90,61,0.1); }
+  textarea { min-height: 100px; resize: vertical; line-height: 1.7; }
+
+  /* 資料貼り付けエリア */
+  .rawdata-area { background: var(--accent-light); border: 2px dashed var(--accent); border-radius: 16px; padding: 24px; margin-bottom: 28px; }
+  .rawdata-area label { color: var(--accent); font-size: 14px; font-weight: 600; }
+  .rawdata-area textarea { border-color: rgba(45,90,61,0.3); min-height: 160px; background: white; }
+  .rawdata-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: white; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+
+  /* ラジオ・チェック */
+  .radio-group, .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+  .radio-item, .checkbox-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    font-size: 14px; font-weight: 400; line-height: 1.5;
+  }
+  .radio-item:hover, .checkbox-item:hover { border-color: var(--accent); background: var(--accent-light); }
+  .radio-item.checked, .checkbox-item.checked { border-color: var(--accent); background: var(--accent-light); }
+  .radio-item input, .checkbox-item input { margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* カラープリセット */
+  .color-preset { width: 36px; height: 36px; border-radius: 6px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0; }
+  .color-preset:hover { transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .color-preset.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* ナビボタン */
+  .step-nav-buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .btn { padding: 12px 28px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+  .btn-prev { background: transparent; border: 1.5px solid var(--border); color: var(--text-sub); }
+  .btn-prev:hover { border-color: var(--text-sub); }
+  .btn-next { background: var(--accent); border: none; color: white; padding: 12px 36px; }
+  .btn-next:hover { background: #1e4029; }
+  .btn-generate { background: var(--accent); border: none; color: white; padding: 14px 40px; font-size: 15px; font-weight: 600; }
+  .btn-generate:hover { background: #1e4029; }
+
+  /* エラー */
+  .field-error input, .field-error textarea { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,0.1); }
+  .error-msg { display: none; font-size: 12px; color: #c0392b; margin-top: 6px; }
+  .field-error .error-msg { display: block; }
+
+  /* プロンプト出力 */
+  .prompt-output { display: none; margin-top: 40px; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .prompt-output.visible { display: block; }
+  .prompt-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--accent); color: white; }
+  .prompt-label { font-size: 13px; font-weight: 600; }
+  .btn-copy { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 6px 16px; border-radius: 20px; font-size: 12px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .btn-copy:hover { background: rgba(255,255,255,0.35); }
+  .prompt-box { padding: 20px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; word-break: break-all; background: #f8f8f8; max-height: 500px; overflow-y: auto; }
+  .copy-success { display: none; text-align: center; padding: 12px; background: var(--accent-light); color: var(--accent); font-size: 13px; font-weight: 500; }
+  .copy-success.visible { display: block; }
+
+  /* 保存バー */
+  .save-bar { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 32px; flex-wrap: wrap; }
+  .btn-save { background: transparent; border: 1.5px solid var(--border); color: var(--text-sub); padding: 7px 20px; border-radius: 20px; font-size: 12px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .btn-save:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* プログレス */
+  .progress-wrap { margin-bottom: 40px; }
+  .progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-text { font-size: 11px; color: var(--text-sub); }
+  .progress-pct { font-size: 11px; color: var(--accent); font-weight: 500; }
+  .progress-bar { background: var(--border); height: 3px; border-radius: 2px; overflow: hidden; }
+  .progress-fill { background: var(--accent); height: 100%; width: 0%; border-radius: 2px; transition: width 0.4s ease; }
+
+  #formspreeFields, #resendFields { display: none; margin-top: 16px; }
+
+  /* painpoints */
+  .painpoint-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .painpoint-checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; cursor: pointer; padding: 7px 14px; border: 1.5px solid var(--border); border-radius: 999px; transition: all 0.2s; margin-bottom: 0; }
+  .painpoint-checks label:hover { border-color: var(--accent); background: var(--accent-light); }
+  .painpoint-checks label.checked { border-color: var(--accent); background: var(--accent-light); }
+  .painpoint-checks input[type="checkbox"] { accent-color: var(--accent); }
+
+  .memo-area { margin-top: 24px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+  @media (max-width: 600px) {
+    .step-nav { padding: 16px 12px; }
+    .step-label { font-size: 9px; }
+    .step-line { flex: 0 0 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-label">Website Production</div>
+    <h1>ウェブサイト制作<br>ヒアリングシート</h1>
+    <p class="header-desc">入力内容をもとに、Claude Code用のプロンプトを自動生成します。<br>会社資料（パンフレット等）があれば最初に貼り付けるだけで大半が完了します。</p>
+  </header>
+
+  <div class="save-bar">
+    <label class="btn-save" style="cursor:pointer;">↑ 復元（JSON）<input type="file" accept=".json" onchange="uploadData(event)" style="display:none;"></label>
+    <button class="btn-save" onclick="saveData()">↓ 保存（JSON）</button>
+    <button class="btn-save" onclick="fillSample()">サンプル入力</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span class="progress-text">入力の進捗</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <nav class="step-nav" aria-label="入力ステップ">
+    <div class="step-item active" onclick="goToStep(1)"><div class="step-dot">1</div><div class="step-label">会社情報</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="goToStep(2)"><div class="step-dot">2</div><div class="step-label">目的・内容</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="goToStep(3)"><div class="step-dot">3</div><div class="step-label">デザイン</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="goToStep(4)"><div class="step-dot">4</div><div class="step-label">技術設定</div></div>
+    <div class="step-line"></div>
+    <div class="step-item" onclick="goToStep(5)"><div class="step-dot">5</div><div class="step-label">確認・生成</div></div>
+  </nav>
+
+  <!-- STEP 1 -->
+  <section class="step-section active" id="step-1">
+    <div class="section-header">
+      <div class="section-tag">STEP 1</div>
+      <div class="section-title">会社・事業の情報</div>
+      <p class="section-desc">パンフレット・チラシ・会社案内などのテキストをそのまま貼り付けてください。貼り付けがあれば下記の入力は省略できます。</p>
+    </div>
+
+    <div class="rawdata-area">
+      <div class="rawdata-badge">📄 おすすめ</div>
+      <label for="rawData">会社資料の貼り付け<span class="hint">パンフレット・チラシ・会社案内など</span></label>
+      <p style="font-size:12px; color:var(--accent); margin-bottom:12px; line-height:1.7;">PDFや画像のテキストをコピーしてそのまま貼り付けてOKです。貼り付けがあれば下記の入力は省略できます。</p>
+      <textarea id="rawData" placeholder="例：&#13;&#10;からだ整体院｜新宿で10年の実績&#13;&#10;腰痛・肩こり・骨盤矯正の専門院&#13;&#10;初回体験3,000円　平日10時〜20時営業&#13;&#10;お電話：03-1234-5678&#13;&#10;〒160-0022 東京都新宿区新宿1-1-1" style="min-height:160px;"></textarea>
+    </div>
+
+    <p style="text-align:center; font-size:13px; color:var(--text-light); margin-bottom:28px;">— 資料がない場合・補足したい場合は以下に入力 —</p>
+
+    <div class="field" id="field-companyName">
+      <label>会社名・屋号<span class="required">*</span></label>
+      <input type="text" id="companyName" placeholder="例：からだ整体院">
+      <div class="error-msg">会社名・屋号を入力してください</div>
+    </div>
+
+    <div class="field">
+      <label>代表者名<span class="hint">任意</span></label>
+      <input type="text" id="ownerName" placeholder="例：山本 誠一">
+    </div>
+
+    <div class="field" id="field-business">
+      <label>業種・事業内容<span class="required">*</span></label>
+      <input type="text" id="business" placeholder="例：整体院・骨盤矯正・腰痛治療">
+      <div class="error-msg">業種・事業内容を入力してください</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field"><label>所在地<span class="hint">任意</span></label><input type="text" id="location" placeholder="例：東京都新宿区"></div>
+      <div class="field"><label>電話番号<span class="hint">任意</span></label><input type="tel" id="phone" placeholder="例：03-1234-5678"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>メールアドレス<span class="hint">任意</span></label><input type="email" id="email" placeholder="例：info@example.com"></div>
+      <div class="field"><label>営業時間・定休日<span class="hint">任意</span></label><input type="text" id="businessHours" placeholder="例：平日10〜20時・日曜定休"></div>
+    </div>
+
+    <div class="field">
+      <label>GoogleマップURL<span class="hint">任意</span></label>
+      <input type="url" id="mapUrl" placeholder="https://maps.google.com/...">
+    </div>
+
+    <div class="field">
+      <label>SNS<span class="hint">任意</span></label>
+      <input type="text" id="instagram" placeholder="Instagram @アカウント名" style="margin-bottom:8px;">
+      <input type="text" id="twitter" placeholder="X(Twitter) @アカウント名" style="margin-bottom:8px;">
+      <input type="text" id="line" placeholder="LINE公式アカウントURL">
+    </div>
+
+    <div class="field">
+      <label>会社・事業の規模</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="companySize" value="freelance"> 個人・フリーランス<span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— 代表者の顔・人柄が信頼の核心</span></label>
+        <label class="radio-item"><input type="radio" name="companySize" value="small"> 小規模法人（〜10名）<span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— 代表者紹介あり・簡潔に</span></label>
+        <label class="radio-item"><input type="radio" name="companySize" value="medium"> 中規模法人（10〜50名）<span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— 会社・実績で信頼を構築</span></label>
+        <label class="radio-item"><input type="radio" name="companySize" value="large"> 大規模法人<span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— ブランド・実績・数字で信頼を構築</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>既存サイトURL<span class="hint">任意・リニューアルの場合</span></label>
+      <input type="url" id="existingUrl1" placeholder="https://...">
+    </div>
+
+    <div class="step-nav-buttons">
+      <div></div>
+      <button class="btn btn-next" onclick="nextStep(1)">次へ →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step-section" id="step-2">
+    <div class="section-header">
+      <div class="section-tag">STEP 2</div>
+      <div class="section-title">サイトの目的とコンテンツ</div>
+      <p class="section-desc">サイトを見た人に何をしてほしいか、どんな人に見てほしいかを教えてください。</p>
+    </div>
+
+    <div class="field" id="field-cta">
+      <label>訪問者にしてほしい行動<span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="cta" value="電話で問い合わせてほしい"> 電話で問い合わせてほしい</label>
+        <label class="radio-item"><input type="radio" name="cta" value="メール・フォームで問い合わせてほしい"> メール・フォームで問い合わせてほしい</label>
+        <label class="radio-item"><input type="radio" name="cta" value="来店・予約してほしい"> 来店・予約してほしい</label>
+        <label class="radio-item"><input type="radio" name="cta" value="資料請求してほしい"> 資料請求してほしい</label>
+        <label class="radio-item"><input type="radio" name="cta" value="商品を購入してほしい"> 商品を購入してほしい</label>
+      </div>
+      <div class="error-msg">訪問者にしてほしい行動を選択してください</div>
+    </div>
+
+    <div class="field" id="field-target">
+      <label>ターゲット<span class="required">*</span><span class="hint">どんな人に見てほしいか</span></label>
+      <input type="text" id="target" placeholder="例：腰痛・肩こりに悩む30〜50代の会社員・主婦">
+      <div class="error-msg">ターゲットを入力してください</div>
+    </div>
+
+    <div class="field">
+      <label>キャッチコピー<span class="hint">なければAIが考えます</span></label>
+      <input type="text" id="catchcopy" placeholder="例：その痛み、あきらめないでください。">
+    </div>
+
+    <div class="field" id="field-description">
+      <label>事業・サービスの説明<span class="hint">STEP1の会社資料がある場合は省略可</span></label>
+      <textarea id="description" placeholder="例：新宿で10年、腰痛・肩こり・骨盤矯正を専門とする整体院です。" style="min-height:120px;"></textarea>
+      <div class="error-msg">事業・サービスの説明か、STEP1の会社資料のどちらかを入力してください</div>
+    </div>
+
+    <div class="field">
+      <label>サービスメニューと料金<span class="hint">任意</span></label>
+      <textarea id="services" placeholder="例：&#13;&#10;・初回体験コース：3,000円&#13;&#10;・全身整体（60分）：8,000円"></textarea>
+    </div>
+
+    <div class="field">
+      <label>強み・他社との違い<span class="hint">任意</span></label>
+      <textarea id="strengths" placeholder="例：&#13;&#10;・開業10年・延べ5,000人以上の実績&#13;&#10;・平日夜20時まで営業"></textarea>
+    </div>
+
+    <div class="field">
+      <label>ターゲットの悩み・課題<span class="hint">共感セクションに使用。なければAIが考えます</span></label>
+      <div class="painpoint-checks">
+        <label><input type="checkbox" name="painPoint" value="時間がなくて後回しにしてしまっている"> 時間がなくて後回し</label>
+        <label><input type="checkbox" name="painPoint" value="どこに相談すればいいかわからない"> 相談先がわからない</label>
+        <label><input type="checkbox" name="painPoint" value="費用が高そうで踏み出せない"> 費用が不安</label>
+        <label><input type="checkbox" name="painPoint" value="以前別のところで試したが解決しなかった"> 以前試したが解決しなかった</label>
+        <label><input type="checkbox" name="painPoint" value="自分に合うか・効果があるか不安"> 効果があるか不安</label>
+        <label><input type="checkbox" name="painPoint" value="情報が多すぎて何が正しいかわからない"> 情報が多すぎる</label>
+        <label><input type="checkbox" name="painPoint" value="一人で抱え込んでいて誰にも相談できていない"> 一人で抱え込んでいる</label>
+        <label><input type="checkbox" name="painPoint" value="何とかしたいが何から始めればいいかわからない"> 何から始めればいいかわからない</label>
+      </div>
+      <textarea id="painPoints" placeholder="上記にない悩みがあれば自由に記入してください"></textarea>
+    </div>
+
+    <div class="field">
+      <label>実績・お客様の声<span class="hint">任意</span></label>
+      <textarea id="voices" placeholder="例：「長年の腰痛が3回の施術で楽になりました」（40代男性）"></textarea>
+    </div>
+
+    <div class="field">
+      <label>代表者プロフィール<span class="hint">任意</span></label>
+      <textarea id="profile" placeholder="例：山本誠一。柔道整復師の国家資格取得後、2014年独立開業。"></textarea>
+    </div>
+
+    <div class="step-nav-buttons">
+      <button class="btn btn-prev" onclick="prevStep(2)">← 戻る</button>
+      <button class="btn btn-next" onclick="nextStep(2)">次へ →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step-section" id="step-3">
+    <div class="section-header">
+      <div class="section-tag">STEP 3</div>
+      <div class="section-title">デザインの好み</div>
+      <p class="section-desc">トーンで世界観の大枠を選び、必要であればカラーでカスタマイズしてください。</p>
+    </div>
+
+    <div class="field">
+      <label>サイトのトーン<span class="hint">任意・1つ選択</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="mood" value="ナチュラル・温かみ"> ナチュラル・温かみ<span class="hint">ベージュ・アースカラー・丸みのある柔らかいデザイン</span></label>
+        <label class="radio-item"><input type="radio" name="mood" value="クール・スタイリッシュ"> クール・スタイリッシュ<span class="hint">ダーク・モノクロ・シャープな印象</span></label>
+        <label class="radio-item"><input type="radio" name="mood" value="ラグジュアリー・上質"> ラグジュアリー・上質<span class="hint">ゴールド・深みのある色・セリフ体・高級感</span></label>
+        <label class="radio-item"><input type="radio" name="mood" value="ポップ・カジュアル"> ポップ・カジュアル<span class="hint">鮮やかな色・丸ゴシック・にぎやかな印象</span></label>
+        <label class="radio-item"><input type="radio" name="mood" value="プロフェッショナル・堅実"> プロフェッショナル・堅実<span class="hint">ネイビー・グレー・整理された構成・信頼感</span></label>
+        <label class="radio-item"><input type="radio" name="mood" value="和風・日本的"> 和風・日本的<span class="hint">和色・明朝体・余白を生かした静かなデザイン</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>メインカラー<span class="hint">任意</span></label>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+        <input type="color" id="colorPicker" value="#2d5a3d" style="width:48px; height:48px; border:1.5px solid var(--border); border-radius:8px; padding:2px; cursor:pointer; background:none;">
+        <div style="flex:1;"><input type="text" id="color" placeholder="例：ネイビー・深緑・ベージュ など"></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+        <div class="color-preset" data-color="#1a3a5c" style="background:#1a3a5c;" title="ネイビー"></div>
+        <div class="color-preset" data-color="#2d5a3d" style="background:#2d5a3d;" title="深緑"></div>
+        <div class="color-preset" data-color="#1a1208" style="background:#1a1208;" title="ダークブラウン"></div>
+        <div class="color-preset" data-color="#8b2635" style="background:#8b2635;" title="バーガンディ"></div>
+        <div class="color-preset" data-color="#c8a415" style="background:#c8a415;" title="ゴールド"></div>
+        <div class="color-preset" data-color="#4a7fb5" style="background:#4a7fb5;" title="ブルー"></div>
+        <div class="color-preset" data-color="#e8e0d0" style="background:#e8e0d0; border:1.5px solid #ccc;" title="ベージュ"></div>
+        <div class="color-preset" data-color="#ffffff" style="background:#ffffff; border:1.5px solid #ccc;" title="ホワイト"></div>
+        <div class="color-preset" data-color="#1a1a1a" style="background:#1a1a1a;" title="ブラック"></div>
+        <div class="color-preset" data-color="#6b8f71" style="background:#6b8f71;" title="セージグリーン"></div>
+        <div class="color-preset" data-color="#c4956a" style="background:#c4956a;" title="テラコッタ"></div>
+        <div class="color-preset" data-color="#5b4fcf" style="background:#5b4fcf;" title="パープル"></div>
+      </div>
+      <p style="font-size:11px; color:var(--text-light); margin-top:8px;">両方指定した場合：メインカラーが色の基準。トーンはフォント・レイアウト・質感に反映。</p>
+    </div>
+
+    <div class="field">
+      <label>避けたい色<span class="hint">任意</span></label>
+      <input type="text" id="avoidColor" placeholder="例：赤・原色・派手すぎる色は避けたい など">
+    </div>
+
+    <div class="field">
+      <label>書体の好み<span class="hint">任意・具体的なフォントはAIが選びます</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="headingFont" value="明朝体系"><span style="font-family:'Noto Serif JP',serif; font-size:15px;">明朝体系</span><span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— 上品・伝統的・信頼感</span></label>
+        <label class="radio-item"><input type="radio" name="headingFont" value="ゴシック体系"><span style="font-family:'Noto Sans JP',sans-serif; font-size:15px;">ゴシック体系</span><span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— モダン・クリーン・読みやすい</span></label>
+        <label class="radio-item"><input type="radio" name="headingFont" value="丸ゴシック体系"><span style="font-family:'M PLUS Rounded 1c',sans-serif; font-size:15px;">丸ゴシック体系</span><span style="font-size:12px; color:#6b6b6b; margin-left:8px;">—— 親しみやすい・柔らかい</span></label>
+        <label class="radio-item"><input type="radio" name="headingFont" value="AIに任せる"> AIに任せる</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>文字の大きさ</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="fontSize" value="大きめ（読みやすさ重視・高齢者にも優しい）"> 大きめ（読みやすさ重視・高齢者にも優しい）</label>
+        <label class="radio-item"><input type="radio" name="fontSize" value="標準（一般的なウェブサイトと同じ）" checked> 標準</label>
+        <label class="radio-item"><input type="radio" name="fontSize" value="小さめ（情報量を多く・スタイリッシュな印象）"> 小さめ（スタイリッシュ・情報量多め）</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>デザイン参考サイト<span class="hint">任意・最大3つ</span></label>
+      <input type="url" id="refUrl1" placeholder="https://..." style="margin-bottom:8px;">
+      <input type="url" id="refUrl2" placeholder="https://..." style="margin-bottom:8px;">
+      <input type="url" id="refUrl3" placeholder="https://...">
+    </div>
+
+    <div class="field">
+      <label>競合サイト<span class="hint">任意・差別化の参考に</span></label>
+      <input type="url" id="compUrl1" placeholder="https://..." style="margin-bottom:8px;">
+      <input type="url" id="compUrl2" placeholder="https://..." style="margin-bottom:8px;">
+      <input type="url" id="compUrl3" placeholder="https://...">
+    </div>
+
+    <div class="step-nav-buttons">
+      <button class="btn btn-prev" onclick="prevStep(3)">← 戻る</button>
+      <button class="btn btn-next" onclick="nextStep(3)">次へ →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step-section" id="step-4">
+    <div class="section-header">
+      <div class="section-tag">STEP 4</div>
+      <div class="section-title">技術設定</div>
+      <p class="section-desc">わからない項目はそのままでOKです。</p>
+    </div>
+
+    <div class="field">
+      <label>使用するAIツール</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="aiTool" value="claudecode" checked> Claude Code（推奨）</label>
+        <label class="radio-item"><input type="radio" name="aiTool" value="other"> その他のAIツール</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>技術スタック</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="techStack" value="html" checked> HTML / CSS / JavaScript（シンプル・そのまま使える）</label>
+        <label class="radio-item"><input type="radio" name="techStack" value="nextjs"> Next.js（React・高機能・Vercel向け）</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>公開先（ホスティング）</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="hosting" value="vercel"> Vercel</label>
+        <label class="radio-item"><input type="radio" name="hosting" value="netlify"> Netlify</label>
+        <label class="radio-item"><input type="radio" name="hosting" value="github-pages"> GitHub Pages</label>
+        <label class="radio-item"><input type="radio" name="hosting" value="xserver"> レンタルサーバー（Xserver等・FTPアップロード）</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>お問い合わせフォームの送信方法</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="contactMethod" value="none" checked onchange="toggleContactFields()"> とりあえず見た目だけでよい（後で設定する）</label>
+        <label class="radio-item"><input type="radio" name="contactMethod" value="formspree" onchange="toggleContactFields()"> Formspree（簡単・すぐ使える）</label>
+        <label class="radio-item"><input type="radio" name="contactMethod" value="resend" onchange="toggleContactFields()"> Resend（カスタマイズ自由）</label>
+      </div>
+      <div id="formspreeFields">
+        <label style="margin-top:12px;">FormspreeのエンドポイントURL</label>
+        <input type="url" id="formspreeUrl" placeholder="https://formspree.io/f/xxxxxxxx">
+      </div>
+      <div id="resendFields">
+        <label style="margin-top:12px;">Resend APIキー</label>
+        <input type="text" id="resendApiKey" placeholder="re_xxxxxxxxxx" style="margin-bottom:8px;">
+        <label>問い合わせ受信メールアドレス</label>
+        <input type="email" id="resendToEmail" placeholder="info@example.com">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>素材について</label>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <p style="font-size:13px; font-weight:500; margin-bottom:6px;">ロゴ</p>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="logo" value="ある"> ある（public/images/logo.png として提供）</label>
+            <label class="radio-item"><input type="radio" name="logo" value="ない" checked> ない（会社名をテキストで表示）</label>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:13px; font-weight:500; margin-bottom:6px;">ヒーロー背景写真</p>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="heroPhoto" value="ある"> ある（public/images/hero.jpg として提供）</label>
+            <label class="radio-item"><input type="radio" name="heroPhoto" value="ない" checked> ない（背景色・テクスチャで表現）</label>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:13px; font-weight:500; margin-bottom:6px;">代表者写真</p>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="ownerPhoto" value="ある"> ある（public/images/owner.jpg として提供）</label>
+            <label class="radio-item"><input type="radio" name="ownerPhoto" value="ない" checked> ない（写真エリアを確保してアイコンで代用）</label>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:13px; font-weight:500; margin-bottom:6px;">サービス写真</p>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="servicePhoto" value="ある（3枚提供できる）"> ある（3枚・public/images/service1〜3.jpg として提供）</label>
+            <label class="radio-item"><input type="radio" name="servicePhoto" value="ない" checked> ない（写真エリアを確保してアイコン・イラストで代用）</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>アイコン</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="iconLib" value="Font Awesome"> Font Awesome 6（Free）</label>
+        <label class="radio-item"><input type="radio" name="iconLib" value="Lucide"> Lucide</label>
+        <label class="radio-item"><input type="radio" name="iconLib" value="Heroicons"> Heroicons</label>
+        <label class="radio-item"><input type="radio" name="iconLib" value="なし（アイコン不要）" checked> アイコン不要</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>多言語対応</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="multilang" value="日本語のみ" checked> 日本語のみ</label>
+        <label class="radio-item"><input type="radio" name="multilang" value="日本語・英語の2言語"> 日本語・英語の2言語</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Google Analytics 測定ID<span class="hint">任意</span></label>
+      <input type="text" id="gaId" placeholder="例：G-XXXXXXXXXX">
+    </div>
+
+    <div class="step-nav-buttons">
+      <button class="btn btn-prev" onclick="prevStep(4)">← 戻る</button>
+      <button class="btn btn-next" onclick="nextStep(4)">次へ →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step-section" id="step-5">
+    <div class="section-header">
+      <div class="section-tag">STEP 5</div>
+      <div class="section-title">確認・プロンプト生成</div>
+      <p class="section-desc">入力内容を確認してプロンプトを生成してください。</p>
+    </div>
+
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:32px; line-height:2;">
+      <p style="font-size:13px; color:var(--text-sub);">
+        ✅ <strong>CLAUDE.md</strong> がプロジェクトフォルダにあることを確認してください<br>
+        ✅ 生成されたプロンプトをそのまま <strong>Claude Code</strong> に貼り付けてください<br>
+        ✅ 画像ファイルは <strong>public/images/</strong> フォルダに入れてください
+      </p>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn btn-generate" onclick="generatePrompt()">プロンプトを生成する</button>
+    </div>
+
+    <div class="prompt-output" id="promptOutput">
+      <div class="prompt-header">
+        <div class="prompt-label">生成されたプロンプト</div>
+        <button class="btn-copy" onclick="copyPrompt()">コピー</button>
+      </div>
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="copy-success" id="copySuccess">✓ コピーしました</div>
+    </div>
+
+    <div class="memo-area">
+      <label style="font-size:13px; color:var(--text-sub); font-weight:400;">追加メモ・補足<span class="hint">コピー時に一緒に追加されます</span></label>
+      <textarea id="memoBox" placeholder="AIに追加で伝えたいことがあれば記入してください" style="margin-top:8px;"></textarea>
+    </div>
+
+    <div class="step-nav-buttons">
+      <button class="btn btn-prev" onclick="prevStep(5)">← 戻る</button>
+      <div></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  let currentStep = 1;
+
+  function goToStep(n) {
+    document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    document.querySelectorAll('.step-item').forEach((item, i) => {
+      item.classList.remove('active', 'done');
+      if (i + 1 === n) item.classList.add('active');
+      if (i + 1 < n) item.classList.add('done');
+    });
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateProgress();
+  }
+
+  function nextStep(from) { if (validateStep(from)) goToStep(from + 1); }
+  function prevStep(from) { if (from > 1) goToStep(from - 1); }
+
+  function validateStep(step) {
+    let ok = true, firstErr = null;
+    const check = (id) => {
+      const el = document.getElementById(id);
+      const f = document.getElementById('field-' + id);
+      f?.classList.remove('field-error');
+      if (!el?.value.trim()) { f?.classList.add('field-error'); if (!firstErr) firstErr = f || el; ok = false; }
+    };
+    if (step === 1) { check('companyName'); check('business'); }
+    if (step === 2) {
+      const ctaF = document.getElementById('field-cta');
+      ctaF?.classList.remove('field-error');
+      if (!document.querySelector('input[name="cta"]:checked')) { ctaF?.classList.add('field-error'); if (!firstErr) firstErr = ctaF; ok = false; }
+      check('target');
+      const descF = document.getElementById('field-description');
+      descF?.classList.remove('field-error');
+      if (!document.getElementById('description')?.value.trim() && !document.getElementById('rawData')?.value.trim()) {
+        descF?.classList.add('field-error'); if (!firstErr) firstErr = descF; ok = false;
+      }
+    }
+    if (!ok && firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return ok;
+  }
+
+  function updateProgress() {
+    const f1 = document.getElementById('companyName')?.value.trim() ? 1 : 0;
+    const f2 = document.getElementById('business')?.value.trim() ? 1 : 0;
+    const f3 = document.getElementById('target')?.value.trim() ? 1 : 0;
+    const f4 = document.querySelector('input[name="cta"]:checked') ? 1 : 0;
+    const f5 = (document.getElementById('description')?.value.trim() || document.getElementById('rawData')?.value.trim()) ? 1 : 0;
+    const pct = Math.round(((f1 + f2 + f3 + f4 + f5) / 5) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  document.addEventListener('change', e => {
+    const input = e.target;
+    if (input.type === 'radio') {
+      document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => r.closest('label')?.classList.remove('checked'));
+      input.closest('label')?.classList.add('checked');
+    }
+    if (input.type === 'checkbox') input.closest('label')?.classList.toggle('checked', input.checked);
+    updateProgress();
+  });
+  document.addEventListener('input', updateProgress);
+
+  function toggleContactFields() {
+    const val = document.querySelector('input[name="contactMethod"]:checked')?.value;
+    document.getElementById('formspreeFields').style.display = val === 'formspree' ? 'block' : 'none';
+    document.getElementById('resendFields').style.display = val === 'resend' ? 'block' : 'none';
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('color-preset')) {
+      const hex = e.target.dataset.color;
+      document.getElementById('colorPicker').value = hex;
+      document.querySelectorAll('.color-preset').forEach(el => el.classList.remove('selected'));
+      e.target.classList.add('selected');
+    }
+  });
+
+  function fillSample() {
+    document.getElementById('companyName').value = 'からだ整体院';
+    document.getElementById('ownerName').value = '佐々木 健太';
+    document.getElementById('business').value = '整体院・腰痛・肩こり・骨盤矯正';
+    document.getElementById('location').value = '東京都新宿区新宿1-1-1';
+    document.getElementById('phone').value = '03-1234-5678';
+    document.getElementById('email').value = 'info@karada-seitai.com';
+    document.getElementById('businessHours').value = '平日10〜20時・土日10〜18時・火曜定休';
+    document.getElementById('target').value = '腰痛・肩こりに悩む30〜50代の会社員・主婦';
+    document.getElementById('catchcopy').value = 'その痛み、あきらめないでください。';
+    document.getElementById('description').value = '新宿で15年、腰痛・肩こり・骨盤矯正を専門とする整体院です。痛みの根本原因にアプローチし、再発しない体づくりをサポートします。';
+    document.getElementById('services').value = '・初回体験コース：3,000円\n・全身整体（60分）：8,000円\n・骨盤矯正コース（90分）：12,000円';
+    document.getElementById('strengths').value = '・開業15年・延べ8,000人以上の施術実績\n・初回体験3,000円で気軽に試せる';
+    document.getElementById('voices').value = '・「長年の腰痛が3回の施術で楽になりました」（40代男性）';
+    document.getElementById('profile').value = '佐々木健太。柔道整復師の国家資格取得後、2009年独立開業。';
+    document.getElementById('colorPicker').value = '#2d5a3d';
+    document.getElementById('color').value = '#2d5a3d（深緑）';
+    ['mood','companySize','cta','headingFont'].forEach(name => {
+      const defaults = { mood:'ナチュラル・温かみ', companySize:'freelance', cta:'来店・予約してほしい', headingFont:'明朝体系' };
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === defaults[name]; r.closest('label')?.classList.toggle('checked', r.checked); });
+    });
+    updateProgress();
+    alert('サンプルデータを入力しました。');
+  }
+
+  function collectFormData() {
+    const data = {};
+    ['companyName','ownerName','business','location','phone','email','businessHours','mapUrl',
+     'instagram','twitter','line','existingUrl1','target','catchcopy','description','services',
+     'strengths','voices','profile','rawData','color','avoidColor','formspreeUrl','resendApiKey',
+     'resendToEmail','refUrl1','refUrl2','refUrl3','compUrl1','compUrl2','compUrl3','gaId','memoBox','painPoints'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    const cp = document.getElementById('colorPicker');
+    if (cp) data['colorPicker'] = cp.value;
+    ['aiTool','techStack','cta','contactMethod','fontSize','headingFont','logo','heroPhoto',
+     'ownerPhoto','servicePhoto','multilang','iconLib','companySize','hosting','mood'].forEach(name => {
+      const checked = document.querySelector(`input[name='${name}']:checked`);
+      if (checked) data['radio_' + name] = checked.value;
+    });
+    data['check_painPoint'] = [...document.querySelectorAll('input[name="painPoint"]:checked')].map(e => e.value);
+    return data;
+  }
+
+  function saveData() {
+    const blob = new Blob([JSON.stringify(collectFormData(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hearing-data.json'; a.click();
+  }
+
+  function uploadData(event) {
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => { try { restoreFormData(JSON.parse(e.target.result)); alert('データを復元しました。'); } catch { alert('読み込みに失敗しました。'); } };
+    reader.readAsText(file);
+  }
+
+  function restoreFormData(data) {
+    ['companyName','ownerName','business','location','phone','email','businessHours','mapUrl',
+     'instagram','twitter','line','existingUrl1','target','catchcopy','description','services',
+     'strengths','voices','profile','rawData','color','avoidColor','formspreeUrl','resendApiKey',
+     'resendToEmail','refUrl1','refUrl2','refUrl3','compUrl1','compUrl2','compUrl3','gaId','memoBox','painPoints'].forEach(id => {
+      const el = document.getElementById(id); if (el && data[id] !== undefined) el.value = data[id];
+    });
+    if (data['colorPicker']) { const cp = document.getElementById('colorPicker'); if (cp) cp.value = data['colorPicker']; }
+    ['aiTool','techStack','cta','contactMethod','fontSize','headingFont','logo','heroPhoto',
+     'ownerPhoto','servicePhoto','multilang','iconLib','companySize','hosting','mood'].forEach(name => {
+      if (data['radio_' + name]) {
+        const val = data['radio_' + name];
+        const radio = document.querySelector(`input[name='${name}'][value='${CSS.escape(val)}']`);
+        if (radio) { radio.checked = true; document.querySelectorAll(`input[name='${name}']`).forEach(r => r.closest('label')?.classList.remove('checked')); radio.closest('label')?.classList.add('checked'); }
+      }
+    });
+    if (data['check_painPoint']) {
+      document.querySelectorAll('input[name="painPoint"]').forEach(cb => { cb.checked = data['check_painPoint'].includes(cb.value); cb.closest('label')?.classList.toggle('checked', cb.checked); });
+    }
+    toggleContactFields(); updateProgress();
+  }
+
+  function generatePrompt() {
+    const get = id => document.getElementById(id)?.value.trim() || '';
+    const getRadio = name => document.querySelector(`input[name='${name}']:checked`)?.value || '';
+    const getCheckboxes = name => [...document.querySelectorAll(`input[name='${name}']:checked`)].map(el => el.value);
+
+    const company = get('companyName'), owner = get('ownerName'), business = get('business');
+    const location = get('location'), phone = get('phone'), email = get('email');
+    const businessHours = get('businessHours'), mapUrl = get('mapUrl');
+    const instagram = get('instagram'), twitter = get('twitter'), lineAcc = get('line');
+    const existingUrl = get('existingUrl1'), rawData = get('rawData');
+    const companySize = getRadio('companySize') || 'freelance';
+    const cta = getRadio('cta'), target = get('target');
+    const catchcopy = get('catchcopy'), description = get('description');
+    const services = get('services'), strengths = get('strengths');
+    const voices = get('voices'), profile = get('profile');
+    const painPointsChecked = getCheckboxes('painPoint'), painPointsText = get('painPoints');
+    const mood = getRadio('mood');
+    const colorText = get('color'), colorPickerVal = document.getElementById('colorPicker')?.value || '';
+    const color = colorText || colorPickerVal;
+    const avoidColor = get('avoidColor'), headingFont = getRadio('headingFont'), fontSize = getRadio('fontSize');
+    const logo = getRadio('logo'), heroPhoto = getRadio('heroPhoto');
+    const ownerPhoto = getRadio('ownerPhoto'), servicePhoto = getRadio('servicePhoto');
+    const iconLib = getRadio('iconLib');
+    const techStack = getRadio('techStack'), hosting = getRadio('hosting');
+    const contactMethod = getRadio('contactMethod');
+    const formspreeUrl = get('formspreeUrl'), resendApiKey = get('resendApiKey'), resendToEmail = get('resendToEmail');
+    const multilang = getRadio('multilang'), gaId = get('gaId');
+    const refUrls = [get('refUrl1'),get('refUrl2'),get('refUrl3')].filter(Boolean);
+    const compUrls = [get('compUrl1'),get('compUrl2'),get('compUrl3')].filter(Boolean);
+
+    if (!company || !business || !cta || !target || (!description && !rawData)) {
+      alert('必須項目が入力されていません。各STEPを確認してください。'); return;
+    }
+
+    const imageInstructions = [
+      logo === 'ある' ? '- ロゴ：public/images/logo.png を使用' : '- ロゴ：画像なし。会社名をテキストで表示する',
+      heroPhoto === 'ある' ? '- ヒーロー背景：public/images/hero.jpg を使用' : '- ヒーロー背景：画像なし。背景色とテクスチャで表現する（エリアは確保すること）',
+      ownerPhoto === 'ある' ? '- 代表者写真：public/images/owner.jpg を使用' : '- 代表者写真：画像なし。写真エリアを確保してアイコンで代用する',
+      servicePhoto === 'ある（3枚提供できる）' ? '- サービス写真：public/images/service1〜3.jpg を使用' : '- サービス写真：画像なし。写真エリアを確保してアイコン・イラストで代用する'
+    ];
+
+    let contactInstruction = '- 送信機能は不要です。見た目だけ実装してください（後で設定します）';
+    if (contactMethod === 'formspree' && formspreeUrl) contactInstruction = '- 送信方法：Formspreeを使用。エンドポイント：' + formspreeUrl;
+    else if (contactMethod === 'resend') contactInstruction = '- 送信方法：Resendを使って実際にメール送信できるよう実装してください。APIキー：' + (resendApiKey || '（後で設定）') + '、送信先：' + (resendToEmail || email || '（後で設定）') + (techStack === 'nextjs' ? '。Next.jsのAPI Routesで実装。' : '。Netlify FunctionsまたはVercel Functionsで実装。');
+
+    let fontSizeInstruction = '標準（本文16〜18px）';
+    if (fontSize === '大きめ（読みやすさ重視・高齢者にも優しい）') fontSizeInstruction = '大きめ（本文18〜20px・高齢者対応）';
+    if (fontSize === '小さめ（情報量を多く・スタイリッシュな印象）') fontSizeInstruction = '小さめ（本文14〜16px・スタイリッシュ）';
+
+    function getLuminance(hex) {
+      const c = hex.replace('#','');
+      const r = parseInt(c.slice(0,2),16)/255, g = parseInt(c.slice(2,4),16)/255, b = parseInt(c.slice(4,6),16)/255;
+      const toL = x => x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4);
+      return 0.2126*toL(r) + 0.7152*toL(g) + 0.0722*toL(b);
+    }
+    const pickerHex = document.getElementById('colorPicker')?.value || '#000000';
+    const heroCatchColor = getLuminance(pickerHex) < 0.18 ? '#ffffff（白）' : '#1a1a1a（濃いグレー）';
+
+    const lines = [];
+    lines.push('以下のヒアリング情報をもとに、ウェブサイトを制作してください。');
+    lines.push('制作ルールはCLAUDE.mdを参照してください。');
+    lines.push('');
+
+    lines.push('【技術スタック】');
+    if (techStack === 'nextjs') {
+      lines.push('- Next.js（App Router）+ Tailwind CSS');
+      lines.push('- ファイル構成：app/layout.tsx / app/page.tsx / components/Header.tsx / Footer.tsx / Hero.tsx / Contact.tsx');
+      if (multilang && multilang !== '日本語のみ') lines.push('- 多言語：app/en/page.tsx / app/en/layout.tsx を追加');
+    } else {
+      lines.push('- HTML / CSS / JavaScript');
+      lines.push('- ファイル構成：index.html / css/style.css / js/script.js');
+      if (multilang && multilang !== '日本語のみ') lines.push('- 多言語：en.html を追加');
+    }
+    const hostingLabels = { vercel:'Vercel', 'github-pages':'GitHub Pages（相対パスで実装）', netlify:'Netlify', xserver:'レンタルサーバー・FTPアップロード（相対パスで実装）' };
+    if (hosting && hostingLabels[hosting]) lines.push('- 公開先：' + hostingLabels[hosting]);
+    lines.push('');
+
+    if (existingUrl) {
+      lines.push('【既存サイトからの情報引き継ぎ】');
+      lines.push('以下のURLを開いて内容を読み取り、会社情報・サービス内容・実績などを引き継いでください。デザインは新しく作り直してください。');
+      lines.push('- ' + existingUrl);
+      lines.push('');
+    }
+
+    lines.push('【会社情報】');
+    lines.push('- 会社名・屋号：' + company);
+    if (owner) lines.push('- 代表者名：' + owner);
+    lines.push('- 業種・事業内容：' + business);
+    lines.push('- 規模：' + companySize);
+    if (location) lines.push('- 所在地：' + location);
+    if (phone) lines.push('- 電話番号：' + phone);
+    if (email) lines.push('- メールアドレス：' + email);
+    if (businessHours) lines.push('- 営業時間・定休日：' + businessHours);
+    if (mapUrl) lines.push('- GoogleマップURL：' + mapUrl);
+    const sns = [instagram ? 'Instagram: '+instagram : '', twitter ? 'X: '+twitter : '', lineAcc ? 'LINE: '+lineAcc : ''].filter(Boolean);
+    if (sns.length > 0) lines.push('- SNS：' + sns.join(' / '));
+    lines.push('');
+
+    lines.push('【サイトの目的】');
+    lines.push('- 訪問者にしてほしい行動：' + cta);
+    lines.push('- ターゲット：' + target);
+    lines.push('');
+
+    lines.push('【掲載コンテンツ】');
+    lines.push(catchcopy ? '- キャッチコピー：' + catchcopy : '- キャッチコピー：AIで考えてください');
+    if (description) lines.push('- 事業説明：' + description);
+    if (services) lines.push('- サービスメニュー・料金：' + services);
+    if (strengths) lines.push('- 強み・差別化ポイント：' + strengths);
+
+    const allPainPoints = [...painPointsChecked, ...(painPointsText ? painPointsText.split('\n').map(s=>s.trim()).filter(Boolean) : [])];
+    if (allPainPoints.length > 0) { lines.push('- ターゲットの悩み・課題（課題・共感セクションに使用）：'); allPainPoints.forEach(p => lines.push('  ' + p)); }
+    else lines.push('- ターゲットの悩み・課題：AIで考えてください');
+
+    if (voices) lines.push('- お客様の声：' + voices);
+    if (profile) lines.push('- 代表者プロフィール：' + profile);
+
+    if (rawData) { lines.push(''); lines.push('【会社資料（チラシ・パンフレット等）】'); lines.push(rawData); }
+    lines.push('');
+
+    lines.push('【デザイン】');
+    if (mood) lines.push('- トーン：' + mood);
+    if (color) lines.push('- メインカラー：' + color + '（この色を必ず使用。変更禁止）');
+    if (avoidColor) lines.push('- 避けたい色：' + avoidColor);
+    if (headingFont) lines.push('- 書体の方向性：' + headingFont);
+    lines.push('- 文字サイズ：' + fontSizeInstruction);
+    lines.push('- ヒーローのキャッチコピー文字色：' + heroCatchColor);
+    lines.push('');
+
+    lines.push('【画像・素材】');
+    lines.push('画像はすべて public/images/ フォルダに格納済みとして実装してください');
+    imageInstructions.forEach(inst => lines.push(inst));
+    if (iconLib && iconLib !== 'なし（アイコン不要）') lines.push('- アイコン：' + iconLib);
+    lines.push('');
+
+    lines.push('【お問い合わせフォーム】');
+    lines.push('- 項目：名前・メールアドレス・メッセージ');
+    lines.push(contactInstruction);
+    lines.push('');
+
+    if (gaId) { lines.push('【アクセス解析】'); lines.push('- Google Analytics 4 測定ID：' + gaId); lines.push(''); }
+    if (multilang && multilang !== '日本語のみ') { lines.push('【多言語対応】'); lines.push('- 対応言語：' + multilang); lines.push('- ヘッダーに言語切り替えボタンを配置'); lines.push('- hreflang属性を設定'); lines.push(''); }
+    if (refUrls.length > 0) { lines.push('【デザイン参考サイト】'); refUrls.forEach((url,i) => lines.push('- 参考'+(i+1)+'：'+url)); lines.push(''); }
+    if (compUrls.length > 0) { lines.push('【競合サイト（差別化の参考）】'); compUrls.forEach((url,i) => lines.push('- 競合'+(i+1)+'：'+url)); lines.push(''); }
+
+    const prompt = lines.join('\n');
+    document.getElementById('promptBox').textContent = prompt;
+    document.getElementById('promptOutput').classList.add('visible');
+    setTimeout(() => document.getElementById('promptOutput').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('promptBox').textContent;
+    const memo = document.getElementById('memoBox')?.value.trim();
+    const full = memo ? text + '\n\n【追加メモ・補足】\n' + memo : text;
+    navigator.clipboard.writeText(full).then(() => {
+      const msg = document.getElementById('copySuccess');
+      msg.classList.add('visible');
+      setTimeout(() => msg.classList.remove('visible'), 3000);
+    });
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
